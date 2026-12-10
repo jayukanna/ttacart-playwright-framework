@@ -1,6 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { Loginpage } from '../pages/login.page';
 import { InventoryPage } from '../pages/inventory.page';
+import { VerifyCart } from '../pages/VerifyCart.page';
+import { CheckoutUpdateInformation } from '../pages/CheckoutUpdate.page';
+import { CheckoutOverview } from '../pages/CheckoutOverview.page';
+import { CheckoutComplete } from '../pages/CheckoutComplete.page';
+import { BurgerMenuAndLogout } from '../pages/BurgerMenuAndLogout.page';
 
 // Test suite for TTACart Login to Checkout
 //Refer /docs/test-cases.md for detailed test cases and scenarios
@@ -28,17 +33,61 @@ test.describe('TTACart Login to Checkout', () => {
       const inventoryPage = new InventoryPage(page);
       await inventoryPage.addFleeceJacketToCart();
       await expect(inventoryPage.shoppingCartBadge).toHaveText('1');
+
+      await inventoryPage.shoppingCartBadge.click();
     });
 
     //## TC03 – Verify product details in cart
+    await test.step('Verify product details in cart', async () => {
+      const verifyCart = new VerifyCart(page);
+      await expect(verifyCart.inventoryItemName).toHaveText('TTA Fleece Jacket');
+      await expect(verifyCart.inventoryItemPrice).toHaveText('$49.99');
 
+      await verifyCart.ClickOnCheckoutButton();
+      await expect(page).toHaveURL(/checkout-step-one/);
 
+    });
 
     //## TC04 – Enter checkout information
-    //## TC05 – Verify checkout overview and total amount
-    //## TC06 – Complete the order
-    //## TC07 – Logout
+    await test.step('Enter checkout information', async () => {
+      const checkoutPage = new CheckoutUpdateInformation(page);
+      await checkoutPage.enterCheckoutInformation('Jeevan', 'Jyothi', '600096');
 
+      await expect(page).toHaveURL(/checkout-step-two/);
+    });
+
+    //## TC05 – Verify checkout overview and total amount
+
+await test.step('Verify the amount in Checkout Overview',async() => {
+
+const checkoutOverview = new CheckoutOverview(page);
+await expect(checkoutOverview.inventoryItemName).toHaveText('TTA Fleece Jacket');
+await expect(checkoutOverview.subtotalLabel).toHaveText('Item total: $49.99');
+await expect(checkoutOverview.taxLabel).toHaveText('Tax: $4.00');
+await expect(checkoutOverview.totalLabel).toHaveText('Total: $53.99');
+
+await checkoutOverview.clickFinishButton();
+
+await expect(page).toHaveURL(/checkout-complete/);
+});
+
+    //## TC06 – Complete the order
+await test.step('Complete the Order and Click on Back Home Button', async() => {
+const checkoutComplete = new CheckoutComplete(page);
+await expect(checkoutComplete.completeHeader).toHaveText('Thank you for your order!');
+await checkoutComplete.clickBackHomeButton();
+await expect(page).toHaveURL(/inventory/);  
+
+});
+
+    //## TC07 – Logout
+await test.step ('Click on Logout ', async() => {
+  const burgerMenuAndLogout = new BurgerMenuAndLogout(page);
+  await burgerMenuAndLogout.ClickOnLogoutButton();
+
+  await expect(page).toHaveURL('https://app.thetestingacademy.com/playwright/ttacart/');
+
+});
 
 
 
