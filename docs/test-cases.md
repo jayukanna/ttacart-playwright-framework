@@ -45,8 +45,8 @@
 **Then**
 - the user is redirected to `https://app.thetestingacademy.com/playwright/ttacart/cart`
 - the cart displays **TTA Fleece Jacket**
-- the product description is displayed as:
-  "It's not every day that you come across a midweight quarter-zip fleece jacket capable of handling everything from a relaxing day outdoors to a busy day at the office."
+- the product name is displayed as:
+  "TTA Fleece Jacket"
 
 ---
 

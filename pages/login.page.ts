@@ -17,7 +17,7 @@ export class Loginpage {
   }
 
   async goto() {
-    await this.page.goto("https://app.thetestingacademy.com/playwright/ttacart/");
+    await this.page.goto('');
   }
 
   async login(username: string, password: string) {
