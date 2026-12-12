@@ -63,7 +63,8 @@ The application URL is set once as `baseURL` in `playwright.config.ts`. Page obj
 ```
 ttacart-playwright-framework/
 ├── docs/
-│   └── test-cases.md                 # Manual test cases (Given/When/Then)
+│   ├── test-cases.md                 # Manual test cases (Given/When/Then)
+│   └── test-run-screenshots/         # Screenshots from a test run (used in this README)
 ├── pages/                            # Page Object classes
 │   ├── login.page.ts                 # Login screen
 │   ├── inventory.page.ts             # Product list + cart badge
@@ -113,7 +114,17 @@ To replay a test step by step, open the HTML report, click a test and open its *
 
 ## Test report
 
-<video controls src="video.webm" title="Title"></video> <video controls src="eb034627ef614b01b35d2f7f96672e1ac0ea7315.webm" title="Title"></video> ![alt text](<screenshot (1).png>) ![alt text](screenshot.png)
+### Screenshots
+
+Screenshots captured by Playwright during a test run (stored in [`docs/test-run-screenshots/`](docs/test-run-screenshots/)).
+
+**TTACart login screen**
+
+![TTACart login screen](docs/test-run-screenshots/Login-Screen.png)
+
+**TC08 – Locked-out user sees the error message**
+
+![Locked-out user error: "Epic sadface: Sorry, this user has been locked out."](docs/test-run-screenshots/locked-out.png)
 
 ---
 
