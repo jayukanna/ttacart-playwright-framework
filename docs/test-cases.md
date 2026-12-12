@@ -107,3 +107,16 @@
 **Then**
 - the user remains on the login page
 - the error message **"Epic sadface: Sorry, this user has been locked out."** is displayed
+--
+
+## TC09 – Login with a wrong password
+
+**Given** the user is on the TTACart login page (`https://app.thetestingacademy.com/playwright/ttacart/`)
+**When** the user enters:
+- Username: `standard_user`
+- Password: `WrongPassword123*`
+
+**And** clicks the **Login** button
+**Then**
+- the user remains on the login page
+- the error message **"Epic sadface: Username and password do not match any user in this service"** is displayed

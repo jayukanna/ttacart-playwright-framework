@@ -23,6 +23,7 @@ Two automated tests:
 | TC06 | Complete the order                         | ✅ Automated  |
 | TC07 | Logout                                     | ✅ Automated  |
 | TC08 | Login with a locked-out user (negative)    | ✅ Automated  |
+| TC09 | Login with a  wrong password  (negative)   | ✅ Automated  |
 
 Full test case details (Given / When / Then) are in [`docs/test-cases.md`](docs/test-cases.md).
 
