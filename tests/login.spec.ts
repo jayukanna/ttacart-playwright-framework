@@ -14,7 +14,7 @@ test.describe('TTACart - Lockout and Wrong Password', () => {
     await test.step('verify error message for locked out User', async () => {
       const loginPage = new Loginpage(page);
       await loginPage.goto();
-      await loginPage.login('locked_out_user', 'tta_secret');
+      await loginPage.login('locked_out_user', process.env.TTA_PASSWORD!);
       await expect(loginPage.loginErrorMessage).toHaveText('Epic sadface: Sorry, this user has been locked out.');
     });
   });

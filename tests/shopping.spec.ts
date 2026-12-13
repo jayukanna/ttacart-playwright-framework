@@ -21,7 +21,7 @@ test.describe('TTACart Login to Checkout', () => {
     await test.step('Verify successful login', async () => {
       const loginPage = new Loginpage(page);
       await loginPage.goto();
-      await loginPage.login('standard_user', 'tta_secret');
+      await loginPage.login(process.env.TTA_USERNAME!, process.env.TTA_PASSWORD!);
 
       await expect(page).toHaveURL(/inventory/);
 
