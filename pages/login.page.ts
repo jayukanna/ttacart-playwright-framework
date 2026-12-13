@@ -1,15 +1,15 @@
 
 import { type Locator, type Page } from '@playwright/test';
+import { BasePage } from './BasePage';
 
-export class Loginpage {
-  readonly page: Page;
+export class Loginpage extends BasePage {
   readonly username: Locator;
   readonly password: Locator;
   readonly loginButton: Locator;
   readonly loginErrorMessage: Locator;
 
   constructor(page: Page) {
-    this.page = page;
+ super(page);
     this.username = page.getByRole("textbox", { name: "Username" });
     this.password = page.getByRole("textbox", { name: "Password" });
     this.loginButton = page.getByRole("button", { name: "Login" });

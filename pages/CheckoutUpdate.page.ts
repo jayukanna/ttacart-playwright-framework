@@ -1,14 +1,14 @@
 import { type Locator, type Page } from '@playwright/test';
+import { BasePage } from './BasePage';
 
-export class CheckoutUpdateInformation {
-  readonly page: Page;  
+export class CheckoutUpdateInformation extends BasePage {  
   readonly textboxFirstName: Locator;
   readonly textboxLastName: Locator;
   readonly textboxZipPostalCode: Locator;
   readonly buttonContinue: Locator;
 
   constructor(page: Page) {
-    this.page = page;    
+    super(page);
     this.textboxFirstName = page.getByRole("textbox", { name: "First Name" });
     this.textboxLastName = page.getByRole("textbox", { name: "Last Name" });
     this.textboxZipPostalCode = page.getByRole("textbox", { name: "Zip/Postal Code" });
@@ -20,5 +20,5 @@ export class CheckoutUpdateInformation {
     await this.textboxLastName.fill(lastName);
     await this.textboxZipPostalCode.fill(zipPostalCode);
     await this.buttonContinue.click();
-  }
+  }       
 }

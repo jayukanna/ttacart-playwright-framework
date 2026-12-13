@@ -10,7 +10,7 @@ import { BurgerMenuAndLogout } from '../pages/BurgerMenuAndLogout.page';
 // Test suite for TTACart Login to Checkout
 //Refer /docs/test-cases.md for detailed test cases and scenarios
 
-test.use({ screenshot: 'on', video: 'on', trace: 'on' });
+
 
 test.describe('TTACart Login to Checkout', () => {
 

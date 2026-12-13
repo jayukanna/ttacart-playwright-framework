@@ -1,12 +1,13 @@
 import { type Locator, type Page } from '@playwright/test';
+import { BasePage } from './BasePage';
 
-export class VerifyCart {
-  readonly page: Page;
+export class VerifyCart extends BasePage {
+
   readonly inventoryItemName: Locator;
   readonly inventoryItemPrice: Locator;
 
   constructor(page: Page) {
-    this.page = page;
+    super(page);
     this.inventoryItemName = page.locator("[data-test='inventory-item-name']");
     this.inventoryItemPrice = page.locator("[data-test='inventory-item-price']");
   }

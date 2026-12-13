@@ -1,7 +1,7 @@
 import { type Locator, type Page } from '@playwright/test';
+import { BasePage } from './BasePage';
 
-export class CheckoutOverview {
-  readonly page: Page;
+export class CheckoutOverview extends BasePage {  
   readonly inventoryItemName: Locator;
   readonly subtotalLabel: Locator;
   readonly taxLabel: Locator;
@@ -9,7 +9,7 @@ export class CheckoutOverview {
   readonly buttonFinish: Locator;
 
   constructor(page: Page) {
-    this.page = page;
+    super(page);
     this.inventoryItemName = page.locator('[data-test=inventory-item-name]');
     this.subtotalLabel =  page.locator('[data-test=subtotal-label]'); 
     this.taxLabel = page.locator('[data-test=tax-label]');
