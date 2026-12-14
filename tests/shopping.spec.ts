@@ -6,6 +6,7 @@ import { CheckoutUpdateInformation } from '../pages/CheckoutUpdate.page';
 import { CheckoutOverview } from '../pages/CheckoutOverview.page';
 import { CheckoutComplete } from '../pages/CheckoutComplete.page';
 import { BurgerMenuAndLogout } from '../pages/BurgerMenuAndLogout.page';
+import checkoutData from '../test-data/checkout.json';
 
 // Test suite for TTACart Login to Checkout
 //Refer /docs/test-cases.md for detailed test cases and scenarios
@@ -51,7 +52,11 @@ test.describe('TTACart Login to Checkout', () => {
     //## TC04 – Enter checkout information
     await test.step('Enter checkout information', async () => {
       const checkoutPage = new CheckoutUpdateInformation(page);
-      await checkoutPage.enterCheckoutInformation('Leela', 'Thomas', '600096');
+
+      for (const data of checkoutData) {
+        await checkoutPage.enterCheckoutInformation(data.firstName,data.lastName,data.pinCode);
+      }
+      /*await checkoutPage.enterCheckoutInformation('Leela', 'Thomas', '600096');*/
 
       await expect(page).toHaveURL(/checkout-step-two/);
     });
