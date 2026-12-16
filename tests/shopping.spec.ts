@@ -1,11 +1,4 @@
-import { test, expect } from '@playwright/test';
-import { Loginpage } from '../pages/login.page';
-import { InventoryPage } from '../pages/inventory.page';
-import { VerifyCart } from '../pages/VerifyCart.page';
-import { CheckoutUpdateInformation } from '../pages/CheckoutUpdate.page';
-import { CheckoutOverview } from '../pages/CheckoutOverview.page';
-import { CheckoutComplete } from '../pages/CheckoutComplete.page';
-import { BurgerMenuAndLogout } from '../pages/BurgerMenuAndLogout.page';
+import { test, expect } from '../fixtures/fixtures';
 import checkoutData from '../test-data/checkout.json';
 import usersData from '../test-data/users.json';
 // Test suite for TTACart Login to Checkout
@@ -13,14 +6,21 @@ import usersData from '../test-data/users.json';
 
 
 
-test.describe('TTACart Login to Checkout', () => {
+test.describe('TTACart Login to Checkout', { tag: ['@smoke', '@regression'] }, () => {
 
-  test('Login to checkout - end to end', async ({ page }) => {
+  test('Login to checkout - end to end', async ({ page,
+    loginPage,
+    inventoryPage,
+    verifyCart,
+    checkoutPage,
+    checkoutOverview,
+    checkoutComplete,
+    burgerMenuAndLogout
+   }) => {
 
 
     // ## TC01 – Login with a valid user
-    await test.step('Verify successful login', async () => {
-      const loginPage = new Loginpage(page);
+    await test.step('Verify successful login', async () => {     
       await loginPage.goto();
       await loginPage.login(usersData[0].standardUsername, process.env.TTA_PASSWORD!);
 
@@ -31,7 +31,7 @@ test.describe('TTACart Login to Checkout', () => {
 
     //## TC02 – Add TTA Fleece Jacket to cart
     await test.step('Add TTA Fleece Jacket to cart', async () => {
-      const inventoryPage = new InventoryPage(page);
+    
       await inventoryPage.addFleeceJacketToCart();
       await expect(inventoryPage.shoppingCartBadge).toHaveText('1');
 
@@ -40,7 +40,7 @@ test.describe('TTACart Login to Checkout', () => {
 
     //## TC03 – Verify product details in cart
     await test.step('Verify product details in cart', async () => {
-      const verifyCart = new VerifyCart(page);
+      
       await expect(verifyCart.inventoryItemName).toHaveText('TTA Fleece Jacket');
       await expect(verifyCart.inventoryItemPrice).toHaveText('$49.99');
 
@@ -51,12 +51,11 @@ test.describe('TTACart Login to Checkout', () => {
 
     //## TC04 – Enter checkout information
     await test.step('Enter checkout information', async () => {
-      const checkoutPage = new CheckoutUpdateInformation(page);
+      
 
       for (const data of checkoutData) {
-        await checkoutPage.enterCheckoutInformation(data.firstName,data.lastName,data.pinCode);
+        await checkoutPage.enterCheckoutInformation(data.firstName, data.lastName, data.pinCode);
       }
-      /*await checkoutPage.enterCheckoutInformation('Leela', 'Thomas', '600096');*/
 
       await expect(page).toHaveURL(/checkout-step-two/);
     });
@@ -65,7 +64,7 @@ test.describe('TTACart Login to Checkout', () => {
 
     await test.step('Verify the amount in Checkout Overview', async () => {
 
-      const checkoutOverview = new CheckoutOverview(page);
+      
       await expect(checkoutOverview.inventoryItemName).toHaveText('TTA Fleece Jacket');
       await expect(checkoutOverview.subtotalLabel).toHaveText('Item total: $49.99');
       await expect(checkoutOverview.taxLabel).toHaveText('Tax: $4.00');
@@ -78,7 +77,7 @@ test.describe('TTACart Login to Checkout', () => {
 
     //## TC06 – Complete the order
     await test.step('Complete the Order and Click on Back Home Button', async () => {
-      const checkoutComplete = new CheckoutComplete(page);
+    
       await expect(checkoutComplete.completeHeader).toHaveText('Thank you for your order!');
       await checkoutComplete.clickBackHomeButton();
       await expect(page).toHaveURL(/inventory/);
@@ -87,9 +86,8 @@ test.describe('TTACart Login to Checkout', () => {
 
     //## TC07 – Logout
     await test.step('Click on Logout ', async () => {
-      const burgerMenuAndLogout = new BurgerMenuAndLogout(page);
+     
       await burgerMenuAndLogout.ClickOnLogoutButton();
-
       await expect(page).toHaveURL(/ttacart\/$/);
 
     });
