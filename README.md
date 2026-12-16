@@ -1,6 +1,6 @@
 # TTACart – Playwright Test Automation Framework
 
-End-to-end UI test automation for **TTACart**, a practice e-commerce app from The Testing Academy, built with **Playwright** and **TypeScript** using the **Page Object Model (POM)**.
+End-to-end UI test automation for **TTACart**, a practice e-commerce app from The Testing Academy, built with **Playwright** and **TypeScript** using the **Page Object Model (POM)** and **custom fixtures**.
 
 **Application under test:** https://app.thetestingacademy.com/playwright/ttacart/
 
@@ -8,22 +8,23 @@ End-to-end UI test automation for **TTACart**, a practice e-commerce app from Th
 
 ## What this project covers
 
-Two automated tests:
+Three automated tests in two spec files:
 
-1. **Login to checkout – end to end** – one complete purchase journey, from login to logout, with one `test.step` per test case (TC01–TC07).
-2. **Locked out user – verify error message** – a negative login test (TC08).
+1. **Login to checkout – end to end** (`shopping.spec.ts`) – one complete purchase journey, from login to logout, with one `test.step` per test case (TC01–TC07).
+2. **Locked-out user – verify error message** (`login.spec.ts`) – negative login test (TC08).
+3. **Wrong password – verify error message** (`login.spec.ts`) – negative login test (TC09).
 
-| ID   | Test case                                  | Status        |
-|------|--------------------------------------------|---------------|
-| TC01 | Login with a valid user                    | ✅ Automated  |
-| TC02 | Add TTA Fleece Jacket to cart              | ✅ Automated  |
-| TC03 | Verify product details in cart             | ✅ Automated  |
-| TC04 | Enter checkout information                 | ✅ Automated  |
-| TC05 | Verify checkout overview and total amount  | ✅ Automated  |
-| TC06 | Complete the order                         | ✅ Automated  |
-| TC07 | Logout                                     | ✅ Automated  |
-| TC08 | Login with a locked-out user (negative)    | ✅ Automated  |
-| TC09 | Login with a  wrong password  (negative)   | ✅ Automated  |
+| ID   | Test case                                  | Tags                      | Status        |
+|------|--------------------------------------------|---------------------------|---------------|
+| TC01 | Login with a valid user                    | `@smoke` `@regression`    | ✅ Automated  |
+| TC02 | Add TTA Fleece Jacket to cart              | `@smoke` `@regression`    | ✅ Automated  |
+| TC03 | Verify product details in cart             | `@smoke` `@regression`    | ✅ Automated  |
+| TC04 | Enter checkout information                 | `@smoke` `@regression`    | ✅ Automated  |
+| TC05 | Verify checkout overview and total amount  | `@smoke` `@regression`    | ✅ Automated  |
+| TC06 | Complete the order                         | `@smoke` `@regression`    | ✅ Automated  |
+| TC07 | Logout                                     | `@smoke` `@regression`    | ✅ Automated  |
+| TC08 | Login with a locked-out user (negative)    | `@regression`             | ✅ Automated  |
+| TC09 | Login with a wrong password (negative)     | `@regression`             | ✅ Automated  |
 
 Full test case details (Given / When / Then) are in [`docs/test-cases.md`](docs/test-cases.md).
 
@@ -34,24 +35,66 @@ Full test case details (Given / When / Then) are in [`docs/test-cases.md`](docs/
 - **Playwright Test** – test runner, browser automation, assertions, HTML report
 - **TypeScript**
 - **Node.js / npm**
+- **dotenv** – reads the password from a local `.env` file
 - Browser: **Chromium** (Desktop Chrome)
 
 ---
 
-## Framework design – Page Object Model
+## Framework design
+
+### Page Object Model
 
 Each screen of the app has its own class in `/pages`. A page class holds:
 
 - **Locators** – how to find elements on that screen (defined once, in the constructor)
 - **Actions** – what a user can do on that screen (methods such as `login()` or `enterCheckoutInformation()`)
 
-The test in `/tests` only describes the user journey and the expected results. If a locator changes in the app, it is fixed in one page class instead of in every test.
+All page classes **extend `BasePage`**, which stores the Playwright `page` once, so each page class does not have to declare it again. Shared helpers can be added to `BasePage` later.
 
-**Configuration**
+The tests in `/tests` only describe the user journey and the expected results. If a locator changes in the app, it is fixed in one page class instead of in every test.
 
-The application URL is set once as `baseURL` in `playwright.config.ts`. Page objects navigate with `page.goto('')`, so a change of environment means changing one line.
+### Custom fixtures
 
-**Locator strategy**
+`fixtures/fixtures.ts` extends Playwright's `test` with one fixture per page object (`loginPage`, `inventoryPage`, `verifyCart`, `checkoutPage`, `checkoutOverview`, `checkoutComplete`, `burgerMenuAndLogout`).
+
+Instead of creating page objects inside every test (`new Loginpage(page)`), a test asks for the pages it needs and receives them ready to use:
+
+```ts
+import { test, expect } from '../fixtures/fixtures';
+
+test('Wrong Password - Verify error message', async ({ loginPage }) => {
+  await loginPage.goto();
+  // ...
+});
+```
+
+### Test data
+
+Test data is kept out of the test code, in `/test-data`:
+
+- `users.json` – user names (standard user, locked-out user)
+- `checkout.json` – checkout details (first name, last name, PIN code)
+
+### Secrets
+
+The password is **not** stored in the code or in Git. It is read from a local `.env` file (`process.env.TTA_PASSWORD`). The `.env` file is listed in `.gitignore`; `.env.example` shows which values are needed.
+
+### Tags
+
+Tests are tagged so a subset can be run:
+
+- `@smoke` – the most important journey (login to checkout)
+- `@regression` – all tests
+
+### Configuration
+
+Set once in `playwright.config.ts`:
+
+- `baseURL` – the application URL; page objects navigate with `page.goto('')`, so a change of environment means changing one line
+- `retries: 1` – a failed test is retried once
+- Screenshot and video **only on failure**, trace **on the first retry** – evidence is kept for failures without slowing down passing runs
+
+### Locator strategy
 
 1. `getByRole` for interactive elements (buttons, textboxes), the way a user sees them
 2. `data-test` attributes for text and labels with no accessible role
@@ -64,8 +107,11 @@ The application URL is set once as `baseURL` in `playwright.config.ts`. Page obj
 ttacart-playwright-framework/
 ├── docs/
 │   ├── test-cases.md                 # Manual test cases (Given/When/Then)
-│   └── test-run-screenshots/         # Screenshots from a test run (used in this README)
+│   └── test-run-screenshots/         # Screenshots used in this README
+├── fixtures/
+│   └── fixtures.ts                   # Custom fixtures: page objects handed to tests
 ├── pages/                            # Page Object classes
+│   ├── BasePage.ts                   # Parent class: stores the Playwright page
 │   ├── login.page.ts                 # Login screen
 │   ├── inventory.page.ts             # Product list + cart badge
 │   ├── VerifyCart.page.ts            # Cart screen
@@ -73,9 +119,14 @@ ttacart-playwright-framework/
 │   ├── CheckoutOverview.page.ts      # Checkout: overview and totals
 │   ├── CheckoutComplete.page.ts      # Order confirmation
 │   └── BurgerMenuAndLogout.page.ts   # Side menu + logout
+├── test-data/
+│   ├── users.json                    # User names
+│   └── checkout.json                 # Checkout details
 ├── tests/
-│   └── ttacart_LogintoCheckout.spec.ts   # E2E journey (TC01–TC07) + locked-out user (TC08)
-├── playwright.config.ts              # Settings, including the baseURL
+│   ├── shopping.spec.ts              # E2E journey (TC01–TC07)
+│   └── login.spec.ts                 # Negative login tests (TC08, TC09)
+├── .env.example                      # Template for the local .env file
+├── playwright.config.ts              # Settings: baseURL, retries, screenshots, video, trace
 └── package.json
 ```
 
@@ -96,8 +147,17 @@ npm install
 # 3. Install the Playwright browsers
 npx playwright install
 
-# 4. Run the tests
+# 4. Create your .env file from the template, then add the TTACart password
+cp .env.example .env
+
+# 5. Run all tests
 npx playwright test
+
+# Run only the smoke tests
+npx playwright test --grep "@smoke"
+
+# Run only the regression tests
+npx playwright test --grep "@regression"
 
 # Run with the browser visible
 npx playwright test --headed
@@ -106,17 +166,21 @@ npx playwright test --headed
 npx playwright show-report
 ```
 
-Every run records a **screenshot**, a **video** and a **trace** for each test (`screenshot`, `video` and `trace` are set to `'on'`). All three are attached to the HTML report.
+> **Windows PowerShell:** keep the quotes around the tag (`"@smoke"`). Without them, PowerShell treats `@smoke` as a variable.
 
-To replay a test step by step, open the HTML report, click a test and open its **Trace**. You will see each action, the page at that moment and the network calls.
+When a test fails, the **screenshot**, **video** and (on the retry) **trace** are attached to the HTML report. To replay a failed test step by step, open the HTML report, click the test and open its **Trace**. You will see each action, the page at that moment and the network calls.
 
 ---
 
 ## Test report
 
+### HTML report
+
+![Playwright HTML report](docs/test-run-screenshots/html-report.png)
+
 ### Screenshots
 
-Screenshots captured by Playwright during a test run (stored in [`docs/test-run-screenshots/`](docs/test-run-screenshots/)).
+Screenshots captured during a test run (stored in [`docs/test-run-screenshots/`](docs/test-run-screenshots/)).
 
 **TTACart login screen**
 
@@ -131,10 +195,15 @@ Screenshots captured by Playwright during a test run (stored in [`docs/test-run-
 ## Planned improvements
 
 - [x] Automate TC08 – locked-out user (negative test)
+- [x] Automate TC09 – wrong password (negative test)
 - [x] Move the base URL into `playwright.config.ts` (`baseURL`)
-- [x] Record screenshots, video and trace for every test
+- [x] `BasePage` parent class for all page objects
+- [x] Move test data (users, checkout details) into JSON files
+- [x] Keep the password in a `.env` file, out of Git
+- [x] Tags (`@smoke`, `@regression`)
+- [x] Custom fixtures for page objects
+- [ ] Logged-in fixture (tests start already logged in)
 - [ ] Add a visibility check for the Login button after logout (TC07)
-- [ ] Move test data (users, checkout details) into a separate test-data file
 - [ ] Run on Firefox and WebKit as well as Chromium
 - [ ] Add a GitHub Actions workflow to run the tests on every push
 
