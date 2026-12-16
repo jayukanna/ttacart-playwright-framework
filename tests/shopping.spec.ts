@@ -7,7 +7,7 @@ import { CheckoutOverview } from '../pages/CheckoutOverview.page';
 import { CheckoutComplete } from '../pages/CheckoutComplete.page';
 import { BurgerMenuAndLogout } from '../pages/BurgerMenuAndLogout.page';
 import checkoutData from '../test-data/checkout.json';
-
+import usersData from '../test-data/users.json';
 // Test suite for TTACart Login to Checkout
 //Refer /docs/test-cases.md for detailed test cases and scenarios
 
@@ -22,7 +22,7 @@ test.describe('TTACart Login to Checkout', () => {
     await test.step('Verify successful login', async () => {
       const loginPage = new Loginpage(page);
       await loginPage.goto();
-      await loginPage.login(process.env.TTA_USERNAME!, process.env.TTA_PASSWORD!);
+      await loginPage.login(usersData[0].standardUsername, process.env.TTA_PASSWORD!);
 
       await expect(page).toHaveURL(/inventory/);
 
