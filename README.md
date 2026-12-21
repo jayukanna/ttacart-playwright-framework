@@ -1,4 +1,7 @@
 # TTACart – Playwright Test Automation Framework
+[![Playwright Tests](https://github.com/jayukanna/ttacart-playwright-framework/actions/workflows/playwright.yml/badge.svg)](https://github.com/jayukanna/ttacart-playwright-framework/actions/workflows/playwright.yml)
+
+📊 **[View the latest test report](https://jayukanna.github.io/ttacart-playwright-framework/)**
 
 End-to-end UI test automation for **TTACart**, a practice e-commerce app from The Testing Academy, built with **Playwright** and **TypeScript** using the **Page Object Model (POM)** and **custom fixtures**.
 
